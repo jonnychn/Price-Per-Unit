@@ -1,0 +1,957 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Grocery Helper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --black: #1a1a1a;
+            --white: #ffffff;
+            --cream: #f5f0eb;
+            --gold: #c9a96e;
+            --gold-light: #d4b87a;
+            --gray-light: #e8e4df;
+            --gray-mid: #9a9590;
+            --gray-dark: #6b6560;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--cream);
+            color: var(--black);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            max-width: 500px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--black);
+            color: var(--white);
+            padding: 48px 24px 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 400;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            background: var(--black);
+            padding: 0 24px;
+            gap: 0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 16px;
+            background: transparent;
+            border: none;
+            color: var(--gray-mid);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--white);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 16px;
+            right: 16px;
+            height: 2px;
+            background: var(--gold);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            flex: 1;
+            padding: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section Title */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--black);
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gray-dark);
+            margin-bottom: 8px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-row .input-group {
+            flex: 1;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--gray-light);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--black);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.2s ease;
+            -webkit-appearance: none;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+        }
+
+        input::placeholder {
+            color: var(--gray-mid);
+            font-weight: 300;
+        }
+
+        /* Custom Select */
+        .custom-select {
+            position: relative;
+        }
+
+        .custom-select select {
+            width: 100%;
+            padding: 14px 40px 14px 16px;
+            border: 1.5px solid var(--gray-light);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--black);
+            background: var(--white);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .custom-select select:focus {
+            border-color: var(--gold);
+        }
+
+        .custom-select::after {
+            content: '';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid var(--gray-mid);
+            pointer-events: none;
+        }
+
+        /* Calculate Button */
+        .calc-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--black);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.98);
+            background: #333;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 28px 0;
+            gap: 16px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--gray-light);
+        }
+
+        .divider span {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gray-mid);
+            font-weight: 500;
+        }
+
+        /* Results */
+        .result-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1.5px solid var(--gray-light);
+            display: none;
+        }
+
+        .result-card.visible {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gray-dark);
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--black);
+            margin-bottom: 4px;
+        }
+
+        .result-detail {
+            font-size: 13px;
+            color: var(--gray-mid);
+            font-weight: 400;
+        }
+
+        /* Comparison Cards */
+        .compare-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1.5px solid var(--gray-light);
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .compare-card.winner {
+            border-color: var(--gold);
+        }
+
+        .compare-badge {
+            position: absolute;
+            top: -10px;
+            right: 16px;
+            background: var(--gold);
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        .compare-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gray-dark);
+            margin-bottom: 4px;
+        }
+
+        .compare-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--black);
+        }
+
+        .compare-detail {
+            font-size: 12px;
+            color: var(--gray-mid);
+            margin-top: 2px;
+        }
+
+        /* Items */
+        .items-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .item-block {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1.5px solid var(--gray-light);
+        }
+
+        .item-block .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .item-block .item-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .remove-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1.5px solid var(--gray-light);
+            background: transparent;
+            color: var(--gray-mid);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:active {
+            border-color: #c00;
+            color: #c00;
+        }
+
+        .add-item-btn {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            border: 1.5px dashed var(--gray-light);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gray-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+        }
+
+        .add-item-btn:active {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* Converter Tab */
+        .converter-input-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1.5px solid var(--gray-light);
+        }
+
+        .swap-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--gold);
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .swap-btn:active {
+            transform: rotate(180deg);
+        }
+
+        .converter-result {
+            background: var(--black);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            display: none;
+        }
+
+        .converter-result.visible {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        .converter-result .result-value {
+            color: var(--white);
+            font-size: 36px;
+        }
+
+        .converter-result .result-label {
+            color: var(--gold);
+        }
+
+        .converter-result .result-detail {
+            color: var(--gray-mid);
+        }
+
+        /* Quick Convert Grid */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .quick-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 16px;
+            border: 1.5px solid var(--gray-light);
+            text-align: center;
+        }
+
+        .quick-card .quick-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .quick-card .quick-label {
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gray-mid);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gray-mid);
+        }
+
+        @media (max-width: 380px) {
+            .header h1 { font-size: 24px; letter-spacing: 3px; }
+            .result-value { font-size: 28px; }
+            .input-row { flex-wrap: wrap; }
+            .input-row .input-group { min-width: calc(50% - 6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Grocery Helper</h1>
+        <p>Smart Shopping Companion</p>
+    </div>
+
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="unit-price">Unit Price</button>
+        <button class="tab-btn" data-tab="converter">Converter</button>
+    </div>
+
+    <!-- Unit Price Tab -->
+    <div class="tab-content active" id="unit-price">
+        <div class="section-title">Compare Prices</div>
+
+        <div class="items-container" id="items-container">
+            <div class="item-block" data-item="A">
+                <div class="item-header">
+                    <div class="item-title">Item A</div>
+                </div>
+                <div class="input-group">
+                    <label>Item Name (Optional)</label>
+                    <input type="text" class="item-name" placeholder="e.g. Brand X Cereal">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Price ($)</label>
+                        <input type="number" class="item-price" placeholder="0.00" inputmode="decimal" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Quantity</label>
+                        <input type="number" class="item-qty" placeholder="0" inputmode="decimal" step="any">
+                    </div>
+                    <div class="input-group">
+                        <label>Unit</label>
+                        <div class="custom-select">
+                            <select class="item-unit">
+                                <option value="oz">oz</option>
+                                <option value="lb">lb</option>
+                                <option value="g">g</option>
+                                <option value="kg">kg</option>
+                                <option value="fl oz">fl oz</option>
+                                <option value="ml">ml</option>
+                                <option value="L">L</option>
+                                <option value="gal">gal</option>
+                                <option value="ct">ct</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="item-block" data-item="B">
+                <div class="item-header">
+                    <div class="item-title">Item B</div>
+                    <button class="remove-btn" onclick="removeItem(this)" title="Remove">&times;</button>
+                </div>
+                <div class="input-group">
+                    <label>Item Name (Optional)</label>
+                    <input type="text" class="item-name" placeholder="e.g. Brand Y Cereal">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Price ($)</label>
+                        <input type="number" class="item-price" placeholder="0.00" inputmode="decimal" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Quantity</label>
+                        <input type="number" class="item-qty" placeholder="0" inputmode="decimal" step="any">
+                    </div>
+                    <div class="input-group">
+                        <label>Unit</label>
+                        <div class="custom-select">
+                            <select class="item-unit">
+                                <option value="oz">oz</option>
+                                <option value="lb">lb</option>
+                                <option value="g">g</option>
+                                <option value="kg">kg</option>
+                                <option value="fl oz">fl oz</option>
+                                <option value="ml">ml</option>
+                                <option value="L">L</option>
+                                <option value="gal">gal</option>
+                                <option value="ct">ct</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="add-item-btn" onclick="addItem()">+ Add Another Item</button>
+
+        <button class="calc-btn" onclick="calculateUnitPrice()">Compare Prices</button>
+
+        <div class="divider"><span>Results</span></div>
+
+        <div id="comparison-results"></div>
+    </div>
+
+    <!-- Converter Tab -->
+    <div class="tab-content" id="converter">
+        <div class="section-title">Unit Converter</div>
+
+        <div class="converter-input-section">
+            <div class="input-group">
+                <label>Value</label>
+                <input type="number" id="conv-value" placeholder="Enter amount" inputmode="decimal" step="any">
+            </div>
+            <div class="input-group">
+                <label>From</label>
+                <div class="custom-select">
+                    <select id="conv-from">
+                        <optgroup label="Weight">
+                            <option value="oz">Ounces (oz)</option>
+                            <option value="lb">Pounds (lb)</option>
+                            <option value="g">Grams (g)</option>
+                            <option value="kg">Kilograms (kg)</option>
+                        </optgroup>
+                        <optgroup label="Volume">
+                            <option value="fl oz">Fluid Ounces (fl oz)</option>
+                            <option value="cup">Cups</option>
+                            <option value="pt">Pints (pt)</option>
+                            <option value="qt">Quarts (qt)</option>
+                            <option value="gal">Gallons (gal)</option>
+                            <option value="ml">Milliliters (ml)</option>
+                            <option value="L">Liters (L)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <button class="swap-btn" onclick="swapUnits()" title="Swap units">&#8645;</button>
+
+            <div class="input-group">
+                <label>To</label>
+                <div class="custom-select">
+                    <select id="conv-to">
+                        <optgroup label="Weight">
+                            <option value="oz">Ounces (oz)</option>
+                            <option value="lb" selected>Pounds (lb)</option>
+                            <option value="g">Grams (g)</option>
+                            <option value="kg">Kilograms (kg)</option>
+                        </optgroup>
+                        <optgroup label="Volume">
+                            <option value="fl oz">Fluid Ounces (fl oz)</option>
+                            <option value="cup">Cups</option>
+                            <option value="pt">Pints (pt)</option>
+                            <option value="qt">Quarts (qt)</option>
+                            <option value="gal">Gallons (gal)</option>
+                            <option value="ml">Milliliters (ml)</option>
+                            <option value="L">Liters (L)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button class="calc-btn" onclick="convertUnits()" style="margin-top: 16px;">Convert</button>
+
+        <div class="divider"><span>Result</span></div>
+
+        <div class="converter-result" id="converter-result">
+            <div class="result-label">Converted Value</div>
+            <div class="result-value" id="conv-result-value">&mdash;</div>
+            <div class="result-detail" id="conv-result-detail"></div>
+        </div>
+
+        <div class="quick-grid" id="quick-grid"></div>
+    </div>
+
+    <div class="footer">Grocery Helper &mdash; Shop Smarter</div>
+
+    <script>
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Unit Price Calculator
+        let itemCounter = 2;
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+        function addItem() {
+            if (itemCounter >= 26) return;
+            const letter = letters[itemCounter];
+            const container = document.getElementById('items-container');
+            const block = document.createElement('div');
+            block.className = 'item-block';
+            block.dataset.item = letter;
+            block.innerHTML = `
+                <div class="item-header">
+                    <div class="item-title">Item ${letter}</div>
+                    <button class="remove-btn" onclick="removeItem(this)" title="Remove">&times;</button>
+                </div>
+                <div class="input-group">
+                    <label>Item Name (Optional)</label>
+                    <input type="text" class="item-name" placeholder="e.g. Brand Z">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Price ($)</label>
+                        <input type="number" class="item-price" placeholder="0.00" inputmode="decimal" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Quantity</label>
+                        <input type="number" class="item-qty" placeholder="0" inputmode="decimal" step="any">
+                    </div>
+                    <div class="input-group">
+                        <label>Unit</label>
+                        <div class="custom-select">
+                            <select class="item-unit">
+                                <option value="oz">oz</option>
+                                <option value="lb">lb</option>
+                                <option value="g">g</option>
+                                <option value="kg">kg</option>
+                                <option value="fl oz">fl oz</option>
+                                <option value="ml">ml</option>
+                                <option value="L">L</option>
+                                <option value="gal">gal</option>
+                                <option value="ct">ct</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(block);
+            itemCounter++;
+            block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function removeItem(btn) {
+            const block = btn.closest('.item-block');
+            const container = document.getElementById('items-container');
+            if (container.children.length <= 2) return;
+            block.style.opacity = '0';
+            block.style.transform = 'translateX(-20px)';
+            block.style.transition = 'all 0.2s ease';
+            setTimeout(() => {
+                block.remove();
+                Array.from(container.children).forEach((b, i) => {
+                    const l = letters[i];
+                    b.dataset.item = l;
+                    b.querySelector('.item-title').textContent = `Item ${l}`;
+                });
+                itemCounter = container.children.length;
+            }, 200);
+        }
+
+        const toBase = {
+            'oz': 28.3495, 'lb': 453.592, 'g': 1, 'kg': 1000,
+            'fl oz': 29.5735, 'cup': 236.588, 'pt': 473.176,
+            'qt': 946.353, 'gal': 3785.41, 'ml': 1, 'L': 1000,
+            'ct': null
+        };
+
+        const weightUnits = ['oz', 'lb', 'g', 'kg'];
+        const volumeUnits = ['fl oz', 'cup', 'pt', 'qt', 'gal', 'ml', 'L'];
+
+        function getUnitType(unit) {
+            if (weightUnits.includes(unit)) return 'weight';
+            if (volumeUnits.includes(unit)) return 'volume';
+            return 'count';
+        }
+
+        function calculateUnitPrice() {
+            const blocks = document.querySelectorAll('#items-container .item-block');
+            const items = [];
+
+            blocks.forEach(block => {
+                const name = block.querySelector('.item-name').value || `Item ${block.dataset.item}`;
+                const price = parseFloat(block.querySelector('.item-price').value);
+                const qty = parseFloat(block.querySelector('.item-qty').value);
+                const unit = block.querySelector('.item-unit').value;
+                const letter = block.dataset.item;
+
+                if (!isNaN(price) && !isNaN(qty) && qty > 0) {
+                    items.push({ name, price, qty, unit, letter });
+                }
+            });
+
+            if (items.length < 2) {
+                showToast('Please fill in at least two items to compare.');
+                return;
+            }
+
+            const types = items.map(i => getUnitType(i.unit));
+            const allSameType = types.every(t => t === types[0]);
+            const resultsDiv = document.getElementById('comparison-results');
+
+            if (!allSameType) {
+                resultsDiv.innerHTML = `
+                    <div class="compare-card" style="border-color: #c00;">
+                        <div class="compare-label" style="color: #c00;">Incompatible Units</div>
+                        <div class="compare-detail">All items must use the same unit type (weight, volume, or count).</div>
+                    </div>`;
+                return;
+            }
+
+            const unitType = types[0];
+            // Use the first item's unit as the display unit so results feel natural
+            const baseUnitLabel = items[0].unit;
+
+            items.forEach(item => {
+                if (unitType === 'count') {
+                    item.unitPrice = item.price / item.qty;
+                    item.perLabel = 'per unit';
+                } else {
+                    const baseQty = item.qty * toBase[item.unit];
+                    const basePricePerUnit = item.price / baseQty;
+                    item.unitPrice = basePricePerUnit * toBase[baseUnitLabel];
+                    item.perLabel = `per ${baseUnitLabel}`;
+                }
+            });
+
+            items.sort((a, b) => a.unitPrice - b.unitPrice);
+
+            let html = '';
+            items.forEach((item, idx) => {
+                const isWinner = idx === 0;
+                const savings = isWinner && items.length >= 2
+                    ? ((items[items.length - 1].unitPrice - item.unitPrice) / items[items.length - 1].unitPrice * 100).toFixed(0)
+                    : null;
+                html += `
+                    <div class="compare-card ${isWinner ? 'winner' : ''}">
+                        ${isWinner ? '<div class="compare-badge">Best Value</div>' : ''}
+                        <div class="compare-label">${escapeHtml(item.name)}</div>
+                        <div class="compare-price">$${item.unitPrice.toFixed(4)}</div>
+                        <div class="compare-detail">${item.perLabel} &middot; $${item.price.toFixed(2)} for ${item.qty} ${item.unit}</div>
+                        ${isWinner && savings > 0 ? `<div class="compare-detail" style="color: var(--gold); margin-top: 6px; font-weight: 500;">${savings}% cheaper than the most expensive option</div>` : ''}
+                    </div>`;
+            });
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function escapeHtml(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        // Toast
+        function showToast(msg) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--black);color:var(--white);padding:12px 24px;border-radius:8px;font-size:13px;z-index:100;opacity:0;transition:opacity 0.3s ease;font-family:Inter,sans-serif;max-width:90%;text-align:center;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+        }
+
+        // Converter
+        function swapUnits() {
+            const from = document.getElementById('conv-from');
+            const to = document.getElementById('conv-to');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+        }
+
+        function convertUnits() {
+            const value = parseFloat(document.getElementById('conv-value').value);
+            const fromUnit = document.getElementById('conv-from').value;
+            const toUnit = document.getElementById('conv-to').value;
+
+            if (isNaN(value)) {
+                showToast('Please enter a value to convert.');
+                return;
+            }
+
+            const fromType = getUnitType(fromUnit);
+            const toType = getUnitType(toUnit);
+
+            if (fromType !== toType) {
+                showToast('Cannot convert between weight and volume units.');
+                return;
+            }
+
+            const baseValue = value * toBase[fromUnit];
+            const result = baseValue / toBase[toUnit];
+
+            const resultDiv = document.getElementById('converter-result');
+            resultDiv.classList.add('visible');
+            document.getElementById('conv-result-value').textContent = formatNumber(result) + ' ' + toUnit;
+            document.getElementById('conv-result-detail').textContent = `${value} ${fromUnit} = ${formatNumber(result)} ${toUnit}`;
+
+            showQuickConversions(value, fromUnit, fromType);
+        }
+
+        function showQuickConversions(value, fromUnit, unitType) {
+            const targets = unitType === 'weight'
+                ? ['oz', 'lb', 'g', 'kg']
+                : ['fl oz', 'cup', 'pt', 'qt', 'gal', 'ml', 'L'];
+
+            const grid = document.getElementById('quick-grid');
+            let html = '';
+            targets.forEach(unit => {
+                if (unit === fromUnit) return;
+                const baseValue = value * toBase[fromUnit];
+                const converted = baseValue / toBase[unit];
+                html += `
+                    <div class="quick-card">
+                        <div class="quick-value">${formatNumber(converted)}</div>
+                        <div class="quick-label">${unit}</div>
+                    </div>`;
+            });
+            grid.innerHTML = html;
+        }
+
+        function formatNumber(n) {
+            if (Number.isInteger(n)) return n.toString();
+            if (Math.abs(n) >= 100) return n.toFixed(1);
+            if (Math.abs(n) >= 1) return n.toFixed(2);
+            return n.toFixed(4);
+        }
+    </script>
+</body>
+</html>
